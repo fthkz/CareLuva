@@ -3,6 +3,9 @@
 A very simple guide. Do the steps in order.  
 Use the **Cursor terminal** inside the CareLuva folder.
 
+**Open in browser:** http://localhost:8080/simple-git-and-deploy-guide.html  
+(HTML file: `simple-git-and-deploy-guide.html`)
+
 Your project folder:
 
 ```text
