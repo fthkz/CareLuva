@@ -3,8 +3,11 @@
 A very simple guide. Do the steps in order.  
 Use the **Cursor terminal** inside the CareLuva folder.
 
-**Open in browser:** http://localhost:8080/simple-git-and-deploy-guide.html  
-(HTML file: `simple-git-and-deploy-guide.html`)
+**Open in browser (like the functional test tracker):**  
+http://localhost:8080/tests/simple-git-and-deploy-guide.html  
+
+Also linked from: http://localhost:8080/tests/run-tests.html  
+(HTML file: `tests/simple-git-and-deploy-guide.html`)
 
 Your project folder:
 
