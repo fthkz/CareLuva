@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareLuva: Test First, Then Branch, Commit, Push, Deploy</title>
+  <style>
+    :root {
+      --ink: #1c2430;
+      --muted: #5b6675;
+      --line: #d9e0e8;
+      --paper: #f7f4ef;
+      --card: #ffffff;
+      --accent: #0f6b5c;
+      --accent-soft: #e6f3f0;
+      --warn: #8a4b12;
+      --warn-soft: #fff3e6;
+      --code-bg: #132033;
+      --code-fg: #e8eef7;
+      --good: #146c43;
+      --good-soft: #e8f7ef;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, #efe7d8 0%, transparent 40%),
+        linear-gradient(180deg, #fbf8f3 0%, var(--paper) 100%);
+      line-height: 1.55;
+    }
+
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+
+    header {
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.2;
+    }
+
+    .lead {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .chip:hover { filter: brightness(0.97); }
+
+    h2 {
+      margin: 34px 0 12px;
+      font-size: 1.25rem;
+    }
+
+    p, li { color: var(--ink); }
+
+    .step {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 18px 14px;
+      margin: 14px 0;
+      box-shadow: 0 1px 0 rgba(28, 36, 48, 0.03);
+    }
+
+    .step-num {
+      display: inline-block;
+      min-width: 1.8rem;
+      height: 1.8rem;
+      line-height: 1.8rem;
+      text-align: center;
+      border-radius: 999px;
+      background: var(--accent);
+      color: white;
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-right: 8px;
+    }
+
+    .good {
+      background: var(--good-soft);
+      color: var(--good);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 12px 0 0;
+      font-weight: 600;
+    }
+
+    .remember {
+      background: var(--warn-soft);
+      border: 1px solid #f0d2aa;
+      color: var(--warn);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 16px 0;
+    }
+
+    .big-idea {
+      background: var(--accent-soft);
+      border: 1px solid #b9ddd5;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin: 14px 0;
+    }
+
+    .big-idea ol {
+      margin: 8px 0 0;
+      padding-left: 1.2rem;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border-radius: 12px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      margin: 12px 0;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    p code, li code, td code {
+      background: #eef2f7;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.92em;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 12px 0 18px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      background: #f0f4f8;
+      font-size: 0.9rem;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .sentence {
+      background: var(--accent);
+      color: white;
+      border-radius: 14px;
+      padding: 18px 20px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 18px;
+    }
+
+    .toc a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .toc a:hover { text-decoration: underline; }
+
+    .toc ol { padding-left: 1.2rem; }
+
+    footer {
+      margin-top: 36px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 600px) {
+      .wrap { padding: 20px 14px 48px; }
+      th, td { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>CareLuva: Test First, Then Branch, Commit, Push, Deploy</h1>
+      <p class="lead">A very simple guide. Do the steps in order. Use the <strong>Cursor terminal</strong> inside the CareLuva folder.</p>
+      <div class="links">
+        <a class="chip" href="http://localhost:8080/">Local site</a>
+        <a class="chip" href="./functional-test-tracker.html">Functional Test Tracker</a>
+        <a class="chip" href="https://careluva-5635e.web.app" target="_blank" rel="noopener">Live site</a>
+        <a class="chip" href="https://github.com/fthkz/CareLuva/compare" target="_blank" rel="noopener">Open PR</a>
+        <a class="chip" href="https://github.com/fthkz/CareLuva/actions" target="_blank" rel="noopener">GitHub Actions</a>
+      </div>
+    </header>
+
+    <section class="step">
+      <h2 style="margin-top:0;">Your project folder</h2>
+      <pre><code>C:\Users\Thinkpad\Documents\GitHub\CareLuva</code></pre>
+      <ul>
+        <li>Local site: <a href="http://localhost:8080/">http://localhost:8080/</a></li>
+        <li>Functional tests: <a href="./functional-test-tracker.html">/tests/functional-test-tracker.html</a></li>
+        <li>Live site: <a href="https://careluva-5635e.web.app" target="_blank" rel="noopener">https://careluva-5635e.web.app</a></li>
+      </ul>
+    </section>
+
+    <section class="big-idea">
+      <h2 style="margin-top:0;">Big idea (do this order)</h2>
+      <ol>
+        <li>Pull newest code</li>
+        <li><strong>Finish all functional tests</strong> (fix bugs while testing)</li>
+        <li><strong>Then</strong> create a branch</li>
+        <li>Then commit → push → PR → merge → deploy → check live</li>
+      </ol>
+      <p><strong>Do not</strong> create a branch before functional testing is done.</p>
+    </section>
+
+    <section>
+      <h2>What the words mean</h2>
+      <table>
+        <thead>
+          <tr><th>Word</th><th>Simple meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>pull</strong></td><td>Get the newest code from GitHub</td></tr>
+          <tr><td><strong>functional tests</strong></td><td>Click through the app and mark pass/fail in the tracker</td></tr>
+          <tr><td><strong>branch</strong></td><td>Make a safe copy for your finished work</td></tr>
+          <tr><td><strong>commit</strong></td><td>Save your change with a short note</td></tr>
+          <tr><td><strong>push</strong></td><td>Send your saved change to GitHub</td></tr>
+          <tr><td><strong>PR</strong></td><td>Ask to put your change into <code>main</code></td></tr>
+          <tr><td><strong>deploy</strong></td><td>Put the code on the live website</td></tr>
+        </tbody>
+      </table>
+
+      <div class="remember">
+        <strong>Remember:</strong><br>
+        GitHub = save and review the code<br>
+        Deploy = update the live website<br>
+        Push alone does <strong>not</strong> update the live site
+      </div>
+    </section>
+
+    <section class="toc">
+      <h2>Steps</h2>
+      <ol>
+        <li><a href="#before">Before you start</a></li>
+        <li><a href="#step1">Get the newest code (pull)</a></li>
+        <li><a href="#step2">Complete all functional tests first</a></li>
+        <li><a href="#step3">Now create a branch</a></li>
+        <li><a href="#step4">Commit</a></li>
+        <li><a href="#step5">Push</a></li>
+        <li><a href="#step6">Open a Pull Request</a></li>
+        <li><a href="#step7">Wait for checks</a></li>
+        <li><a href="#step8">Deploy</a></li>
+        <li><a href="#step9">Check the live site</a></li>
+      </ol>
+    </section>
+
+    <section id="before" class="step">
+      <h2 style="margin-top:0;"><span class="step-num">0</span>Before you start</h2>
+      <ol>
+        <li>Open CareLuva in Cursor.</li>
+        <li>Open Terminal in Cursor.</li>
+        <li>Make sure you are in the project folder:</li>
+      </ol>
+      <pre><code>cd C:\Users\Thinkpad\Documents\GitHub\CareLuva</code></pre>
+      <p>4. Localhost should already work: <a href="http://localhost:8080/">http://localhost:8080/</a></p>
+    </section>
+
+    <section id="step1" class="step">
+      <h2 style="margin-top:0;"><span class="step-num">1</span>Get the newest code (pull)</h2>
+      <pre><code>git checkout main
+git pull origin main</code></pre>
+      <p class="good">Good: it says your branch is up to date, or it downloads updates.</p>
+    </section>
+
+    <section id="step2" class="step">
+      <h2 style="margin-top:0;"><span class="step-num">2</span>Complete all functional tests first</h2>
+      <p>Stay on <code>main</code>. Do <strong>not</strong> create a branch yet.</p>
+      <ol>
+        <li>Open the tracker: <a href="./functional-test-tracker.html">functional-test-tracker.html</a></li>
+        <li>Open the app: <a href="http://localhost:8080/">http://localhost:8080/</a></li>
+        <li>Run <strong>every</strong> functional test in the tracker.</li>
+        <li>If something fails: fix it in Cursor → re-test → mark it in the tracker.</li>
+        <li>Keep going until all functional tests are done.</li>
+      </ol>
+      <p>Optional unit check anytime:</p>
+      <pre><code>npm test</code></pre>
+      <p class="good">Good: functional testing is finished. You know what changed.</p>
+    </section>
+
+    <section id="step3" class="step">
+      <h2 style="margin-top:0;"><span class="step-num">3</span>Now create a branch</h2>
+      <p>Only after functional testing is done.</p>
+      <p>Pick a short name. Example: <code>fix/functional-test-fixes</code></p>
+      <pre><code>git checkout -b fix/functional-test-fixes</code></pre>
+      <p class="good">Good: it says you switched to a new branch. Your uncommitted fixes come with you onto this branch.</p>
+    </section>
+
+    <section id="step4" class="step">
+      <h2 style="margin-top:0;"><span class="step-num">4</span>Commit (save your work)</h2>
+      <p>See what changed:</p>
+      <pre><code>git status</code></pre>
+      <p>Add your files:</p>
+      <pre><code>git add .</code></pre>
+      <p>Save with a message:</p>
+      <pre><code>git commit -m "fix: functional test fixes"</code></pre>
+      <p class="good">Good: it shows files changed and a new commit.</p>
+    </section>
+
+    <section id="step5" class="step">
+      <h2 style="margin-top:0;"><span class="step-num">5</span>Push (send to GitHub)</h2>
+      <pre><code>git push -u origin HEAD</code></pre>
+      <p class="good">Good: it uploads your branch. GitHub may show a link to create a pull request.</p>
+    </section>
+
+    <section id="step6" class="step">
+      <h2 style="margin-top:0;"><span class="step-num">6</span>Open a Pull Request (PR)</h2>
+      <ol>
+        <li>Open: <a href="https://github.com/fthkz/CareLuva/compare" target="_blank" rel="noopener">https://github.com/fthkz/CareLuva/compare</a></li>
+        <li><strong>base</strong> = <code>main</code></li>
+        <li><strong>compare</strong> = your branch (example: <code>fix/functional-test-fixes</code>)</li>
+        <li>Write a short title, like: <code>fix: functional test fixes</code></li>
+        <li>Click <strong>Create pull request</strong></li>
+      </ol>
+    </section>
+
+    <section id="step7" class="step">
+      <h2 style="margin-top:0;"><span class="step-num">7</span>Wait for checks</h2>
+      <p>On the PR page:</p>
+      <ol>
+        <li>Wait for <strong>Automated Tests</strong> to turn green.<br>
+          Also: <a href="https://github.com/fthkz/CareLuva/actions" target="_blank" rel="noopener">GitHub Actions</a></li>
+        <li>Wait for <strong>CodeRabbit</strong> comments from <code>coderabbit[bot]</code>.</li>
+        <li>If something important is wrong, fix it in Cursor, then:</li>
+      </ol>
+      <pre><code>git add .
+git commit -m "fix: address review comments"
+git push</code></pre>
+      <p>4. When it looks good, click <strong>Merge pull request</strong>.</p>
+    </section>
+
+    <section id="step8" class="step">
+      <h2 style="margin-top:0;"><span class="step-num">8</span>Deploy (update the live site)</h2>
+      <p>Back in Cursor terminal:</p>
+      <pre><code>git checkout main
+git pull origin main
+firebase use careluva-5635e
+firebase deploy --only hosting</code></pre>
+      <p class="good">Good: deploy finishes successfully and shows the hosting URL.</p>
+      <p>Only if you changed these too:</p>
+      <ul>
+        <li>functions → also deploy functions</li>
+        <li>Firestore rules → also deploy firestore:rules</li>
+        <li>Storage rules → also deploy storage</li>
+      </ul>
+      <p>For normal page/UI fixes, hosting is enough:</p>
+      <pre><code>firebase deploy --only hosting</code></pre>
+    </section>
+
+    <section id="step9" class="step">
+      <h2 style="margin-top:0;"><span class="step-num">9</span>Check the live site</h2>
+      <ol>
+        <li>Open: <a href="https://careluva-5635e.web.app" target="_blank" rel="noopener">https://careluva-5635e.web.app</a></li>
+        <li>Refresh hard, or use an Incognito window.</li>
+        <li>Make sure your fixes are there.</li>
+      </ol>
+    </section>
+
+    <section class="step">
+      <h2 style="margin-top:0;">Tiny cheat sheet (copy/paste)</h2>
+      <pre><code>cd C:\Users\Thinkpad\Documents\GitHub\CareLuva
+
+git checkout main
+git pull origin main
+
+REM 1) Do ALL functional tests first:
+REM    http://localhost:8080/tests/functional-test-tracker.html
+REM    Fix bugs while testing. No branch yet.
+
+REM 2) When functional tests are finished:
+git checkout -b fix/functional-test-fixes
+
+npm test
+
+git add .
+git commit -m "fix: functional test fixes"
+git push -u origin HEAD</code></pre>
+
+      <p>Then on GitHub:</p>
+      <ol>
+        <li>Open PR: <a href="https://github.com/fthkz/CareLuva/compare" target="_blank" rel="noopener">compare page</a></li>
+        <li>Wait for CI + CodeRabbit</li>
+        <li>Merge</li>
+      </ol>
+
+      <p>Then deploy:</p>
+      <pre><code>git checkout main
+git pull origin main
+firebase use careluva-5635e
+firebase deploy --only hosting</code></pre>
+
+      <p>Then check live: <a href="https://careluva-5635e.web.app" target="_blank" rel="noopener">https://careluva-5635e.web.app</a></p>
+    </section>
+
+    <section>
+      <h2>If something goes wrong</h2>
+      <table>
+        <thead>
+          <tr><th>Problem</th><th>What to do</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>not a git repository</code></td>
+            <td>Wrong folder. Run <code>cd C:\Users\Thinkpad\Documents\GitHub\CareLuva</code></td>
+          </tr>
+          <tr>
+            <td>Port 8080 already works</td>
+            <td>Good. Do not start another server. Use <a href="http://localhost:8080/">localhost:8080</a></td>
+          </tr>
+          <tr>
+            <td><code>firebase use</code> fails</td>
+            <td>Run it inside CareLuva folder, where <code>firebase.json</code> exists</td>
+          </tr>
+          <tr>
+            <td>CodeRabbit silent</td>
+            <td>Wait 5–10 minutes, refresh PR, check GitHub app install</td>
+          </tr>
+          <tr>
+            <td>Live site looks old</td>
+            <td>Deploy again, then hard refresh / Incognito</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="sentence">
+      Pull → finish all functional tests → then branch → commit → push → PR → merge → deploy → check live.
+    </div>
+
+    <footer>
+      Same content as <code>SIMPLE-GIT-AND-DEPLOY-GUIDE.md</code>.
+      Open this page at
+      <a href="http://localhost:8080/tests/simple-git-and-deploy-guide.html">http://localhost:8080/tests/simple-git-and-deploy-guide.html</a>
+      ·
+      <a href="./functional-test-tracker.html">Functional Test Tracker</a>
+      ·
+      <a href="./run-tests.html">Test Hub</a>
+    </footer>
+  </div>
+</body>
+</html>
