@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CareLuva: Pull, Branch, Fix, Commit, Push, Deploy</title>
+  <title>CareLuva: Test First, Then Branch, Commit, Push, Deploy</title>
   <style>
     :root {
       --ink: #1c2430;
@@ -81,11 +81,6 @@
       font-size: 1.25rem;
     }
 
-    h3 {
-      margin: 0 0 8px;
-      font-size: 1.05rem;
-    }
-
     p, li { color: var(--ink); }
 
     .step {
@@ -129,7 +124,18 @@
       margin: 16px 0;
     }
 
-    .remember strong { color: var(--warn); }
+    .big-idea {
+      background: var(--accent-soft);
+      border: 1px solid #b9ddd5;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin: 14px 0;
+    }
+
+    .big-idea ol {
+      margin: 8px 0 0;
+      padding-left: 1.2rem;
+    }
 
     pre {
       background: var(--code-bg);
@@ -195,9 +201,7 @@
 
     .toc a:hover { text-decoration: underline; }
 
-    .toc ol {
-      padding-left: 1.2rem;
-    }
+    .toc ol { padding-left: 1.2rem; }
 
     footer {
       margin-top: 36px;
@@ -214,10 +218,11 @@
 <body>
   <div class="wrap">
     <header>
-      <h1>CareLuva: Pull, Branch, Fix, Commit, Push, Deploy</h1>
+      <h1>CareLuva: Test First, Then Branch, Commit, Push, Deploy</h1>
       <p class="lead">A very simple guide. Do the steps in order. Use the <strong>Cursor terminal</strong> inside the CareLuva folder.</p>
       <div class="links">
         <a class="chip" href="http://localhost:8080/">Local site</a>
+        <a class="chip" href="./functional-test-tracker.html">Functional Test Tracker</a>
         <a class="chip" href="https://careluva-5635e.web.app" target="_blank" rel="noopener">Live site</a>
         <a class="chip" href="https://github.com/fthkz/CareLuva/compare" target="_blank" rel="noopener">Open PR</a>
         <a class="chip" href="https://github.com/fthkz/CareLuva/actions" target="_blank" rel="noopener">GitHub Actions</a>
@@ -226,11 +231,23 @@
 
     <section class="step">
       <h2 style="margin-top:0;">Your project folder</h2>
-      <pre><code>C:\Users\Thinkpad\CareLuva</code></pre>
+      <pre><code>C:\Users\Thinkpad\Documents\GitHub\CareLuva</code></pre>
       <ul>
         <li>Local site: <a href="http://localhost:8080/">http://localhost:8080/</a></li>
+        <li>Functional tests: <a href="./functional-test-tracker.html">/tests/functional-test-tracker.html</a></li>
         <li>Live site: <a href="https://careluva-5635e.web.app" target="_blank" rel="noopener">https://careluva-5635e.web.app</a></li>
       </ul>
+    </section>
+
+    <section class="big-idea">
+      <h2 style="margin-top:0;">Big idea (do this order)</h2>
+      <ol>
+        <li>Pull newest code</li>
+        <li><strong>Finish all functional tests</strong> (fix bugs while testing)</li>
+        <li><strong>Then</strong> create a branch</li>
+        <li>Then commit → push → PR → merge → deploy → check live</li>
+      </ol>
+      <p><strong>Do not</strong> create a branch before functional testing is done.</p>
     </section>
 
     <section>
@@ -241,7 +258,8 @@
         </thead>
         <tbody>
           <tr><td><strong>pull</strong></td><td>Get the newest code from GitHub</td></tr>
-          <tr><td><strong>branch</strong></td><td>Make a safe copy to work on</td></tr>
+          <tr><td><strong>functional tests</strong></td><td>Click through the app and mark pass/fail in the tracker</td></tr>
+          <tr><td><strong>branch</strong></td><td>Make a safe copy for your finished work</td></tr>
           <tr><td><strong>commit</strong></td><td>Save your change with a short note</td></tr>
           <tr><td><strong>push</strong></td><td>Send your saved change to GitHub</td></tr>
           <tr><td><strong>PR</strong></td><td>Ask to put your change into <code>main</code></td></tr>
@@ -262,8 +280,8 @@
       <ol>
         <li><a href="#before">Before you start</a></li>
         <li><a href="#step1">Get the newest code (pull)</a></li>
-        <li><a href="#step2">Make a new branch</a></li>
-        <li><a href="#step3">Fix and test on localhost</a></li>
+        <li><a href="#step2">Complete all functional tests first</a></li>
+        <li><a href="#step3">Now create a branch</a></li>
         <li><a href="#step4">Commit</a></li>
         <li><a href="#step5">Push</a></li>
         <li><a href="#step6">Open a Pull Request</a></li>
@@ -280,7 +298,7 @@
         <li>Open Terminal in Cursor.</li>
         <li>Make sure you are in the project folder:</li>
       </ol>
-      <pre><code>cd C:\Users\Thinkpad\CareLuva</code></pre>
+      <pre><code>cd C:\Users\Thinkpad\Documents\GitHub\CareLuva</code></pre>
       <p>4. Localhost should already work: <a href="http://localhost:8080/">http://localhost:8080/</a></p>
     </section>
 
@@ -292,24 +310,26 @@ git pull origin main</code></pre>
     </section>
 
     <section id="step2" class="step">
-      <h2 style="margin-top:0;"><span class="step-num">2</span>Make a new branch</h2>
-      <p>Pick a short name. Example: login button is broken → <code>fix/login-button</code></p>
-      <pre><code>git checkout -b fix/login-button</code></pre>
-      <p class="good">Good: it says you switched to a new branch.</p>
-      <p>You now work only on this branch.</p>
+      <h2 style="margin-top:0;"><span class="step-num">2</span>Complete all functional tests first</h2>
+      <p>Stay on <code>main</code>. Do <strong>not</strong> create a branch yet.</p>
+      <ol>
+        <li>Open the tracker: <a href="./functional-test-tracker.html">functional-test-tracker.html</a></li>
+        <li>Open the app: <a href="http://localhost:8080/">http://localhost:8080/</a></li>
+        <li>Run <strong>every</strong> functional test in the tracker.</li>
+        <li>If something fails: fix it in Cursor → re-test → mark it in the tracker.</li>
+        <li>Keep going until all functional tests are done.</li>
+      </ol>
+      <p>Optional unit check anytime:</p>
+      <pre><code>npm test</code></pre>
+      <p class="good">Good: functional testing is finished. You know what changed.</p>
     </section>
 
     <section id="step3" class="step">
-      <h2 style="margin-top:0;"><span class="step-num">3</span>Fix and test on localhost</h2>
-      <ol>
-        <li>Change the files in Cursor.</li>
-        <li>Open <a href="http://localhost:8080/">http://localhost:8080/</a></li>
-        <li>Check the bug is fixed.</li>
-        <li>Optional helper page: <a href="http://localhost:8080/tests/functional-test-tracker.html">functional-test-tracker.html</a></li>
-        <li>Run tests:</li>
-      </ol>
-      <pre><code>npm test</code></pre>
-      <p class="good">Good: tests pass.</p>
+      <h2 style="margin-top:0;"><span class="step-num">3</span>Now create a branch</h2>
+      <p>Only after functional testing is done.</p>
+      <p>Pick a short name. Example: <code>fix/functional-test-fixes</code></p>
+      <pre><code>git checkout -b fix/functional-test-fixes</code></pre>
+      <p class="good">Good: it says you switched to a new branch. Your uncommitted fixes come with you onto this branch.</p>
     </section>
 
     <section id="step4" class="step">
@@ -319,7 +339,7 @@ git pull origin main</code></pre>
       <p>Add your files:</p>
       <pre><code>git add .</code></pre>
       <p>Save with a message:</p>
-      <pre><code>git commit -m "fix: describe what you fixed"</code></pre>
+      <pre><code>git commit -m "fix: functional test fixes"</code></pre>
       <p class="good">Good: it shows files changed and a new commit.</p>
     </section>
 
@@ -334,8 +354,8 @@ git pull origin main</code></pre>
       <ol>
         <li>Open: <a href="https://github.com/fthkz/CareLuva/compare" target="_blank" rel="noopener">https://github.com/fthkz/CareLuva/compare</a></li>
         <li><strong>base</strong> = <code>main</code></li>
-        <li><strong>compare</strong> = your branch (example: <code>fix/login-button</code>)</li>
-        <li>Write a short title, like: <code>fix: login button</code></li>
+        <li><strong>compare</strong> = your branch (example: <code>fix/functional-test-fixes</code>)</li>
+        <li>Write a short title, like: <code>fix: functional test fixes</code></li>
         <li>Click <strong>Create pull request</strong></li>
       </ol>
     </section>
@@ -378,25 +398,28 @@ firebase deploy --only hosting</code></pre>
       <ol>
         <li>Open: <a href="https://careluva-5635e.web.app" target="_blank" rel="noopener">https://careluva-5635e.web.app</a></li>
         <li>Refresh hard, or use an Incognito window.</li>
-        <li>Make sure your fix is there.</li>
+        <li>Make sure your fixes are there.</li>
       </ol>
     </section>
 
     <section class="step">
       <h2 style="margin-top:0;">Tiny cheat sheet (copy/paste)</h2>
-      <pre><code>cd C:\Users\Thinkpad\CareLuva
+      <pre><code>cd C:\Users\Thinkpad\Documents\GitHub\CareLuva
 
 git checkout main
 git pull origin main
 
-git checkout -b fix/short-name
+REM 1) Do ALL functional tests first:
+REM    http://localhost:8080/tests/functional-test-tracker.html
+REM    Fix bugs while testing. No branch yet.
 
-REM ... fix files, test on http://localhost:8080/ ...
+REM 2) When functional tests are finished:
+git checkout -b fix/functional-test-fixes
 
 npm test
 
 git add .
-git commit -m "fix: short description"
+git commit -m "fix: functional test fixes"
 git push -u origin HEAD</code></pre>
 
       <p>Then on GitHub:</p>
@@ -424,7 +447,7 @@ firebase deploy --only hosting</code></pre>
         <tbody>
           <tr>
             <td><code>not a git repository</code></td>
-            <td>Wrong folder. Run <code>cd C:\Users\Thinkpad\CareLuva</code></td>
+            <td>Wrong folder. Run <code>cd C:\Users\Thinkpad\Documents\GitHub\CareLuva</code></td>
           </tr>
           <tr>
             <td>Port 8080 already works</td>
@@ -447,7 +470,7 @@ firebase deploy --only hosting</code></pre>
     </section>
 
     <div class="sentence">
-      Pull → branch → fix on localhost → commit → push → PR → merge → deploy → check live.
+      Pull → finish all functional tests → then branch → commit → push → PR → merge → deploy → check live.
     </div>
 
     <footer>

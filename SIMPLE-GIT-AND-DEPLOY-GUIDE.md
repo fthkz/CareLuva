@@ -1,4 +1,4 @@
-# CareLuva: Pull, Branch, Fix, Commit, Push, Deploy
+# CareLuva: Test First, Then Branch, Commit, Push, Deploy
 
 A very simple guide. Do the steps in order.  
 Use the **Cursor terminal** inside the CareLuva folder.
@@ -12,11 +12,23 @@ Also linked from: http://localhost:8080/tests/run-tests.html
 Your project folder:
 
 ```text
-C:\Users\Thinkpad\CareLuva
+C:\Users\Thinkpad\Documents\GitHub\CareLuva
 ```
 
 - Local site: http://localhost:8080/
+- Functional tests: http://localhost:8080/tests/functional-test-tracker.html
 - Live site: https://careluva-5635e.web.app
+
+---
+
+## Big idea (do this order)
+
+1. Pull newest code  
+2. **Finish all functional tests** (fix bugs while testing)  
+3. **Then** create a branch  
+4. Then commit → push → PR → merge → deploy → check live  
+
+Do **not** create a branch before functional testing is done.
 
 ---
 
@@ -25,7 +37,8 @@ C:\Users\Thinkpad\CareLuva
 | Word | Simple meaning |
 |---|---|
 | **pull** | Get the newest code from GitHub |
-| **branch** | Make a safe copy to work on |
+| **functional tests** | Click through the app and mark pass/fail in the tracker |
+| **branch** | Make a safe copy for your finished work |
 | **commit** | Save your change with a short note |
 | **push** | Send your saved change to GitHub |
 | **PR** | Ask to put your change into `main` |
@@ -46,7 +59,7 @@ Remember:
 3. Make sure you are in the project folder:
 
 ```bat
-cd C:\Users\Thinkpad\CareLuva
+cd C:\Users\Thinkpad\Documents\GitHub\CareLuva
 ```
 
 4. Localhost should already work: http://localhost:8080/
@@ -64,33 +77,41 @@ git pull origin main
 
 ---
 
-## Step 2 — Make a new branch
+## Step 2 — Complete all functional tests first
 
-Pick a short name. Example: login button is broken → `fix/login-button`
+Stay on `main`. Do **not** create a branch yet.
 
-```bat
-git checkout -b fix/login-button
-```
+1. Open the tracker: http://localhost:8080/tests/functional-test-tracker.html
+2. Open the app: http://localhost:8080/
+3. Run **every** functional test in the tracker.
+4. If something fails:
+   - Fix it in Cursor
+   - Re-test that item
+   - Mark it in the tracker
+5. Keep going until all functional tests are done (pass / fail noted / fixed).
 
-**Good:** it says you switched to a new branch.
-
-You now work only on this branch.
-
----
-
-## Step 3 — Fix and test on localhost
-
-1. Change the files in Cursor.
-2. Open http://localhost:8080/
-3. Check the bug is fixed.
-4. Optional helper page: http://localhost:8080/tests/functional-test-tracker.html
-5. Run tests:
+Optional unit check anytime:
 
 ```bat
 npm test
 ```
 
-**Good:** tests pass.
+**Good:** functional testing is finished. You know what changed.
+
+---
+
+## Step 3 — Now create a branch
+
+Only after functional testing is done.
+
+Pick a short name. Example: `fix/functional-test-fixes`
+
+```bat
+git checkout -b fix/functional-test-fixes
+```
+
+**Good:** it says you switched to a new branch.  
+Your uncommitted fixes come with you onto this branch.
 
 ---
 
@@ -111,7 +132,7 @@ git add .
 Save with a message:
 
 ```bat
-git commit -m "fix: describe what you fixed"
+git commit -m "fix: functional test fixes"
 ```
 
 **Good:** it shows files changed and a new commit.
@@ -125,7 +146,7 @@ git push -u origin HEAD
 ```
 
 **Good:** it uploads your branch.  
-GitHub may show a link to create a pull request. You can open that link.
+GitHub may show a link to create a pull request.
 
 ---
 
@@ -133,8 +154,8 @@ GitHub may show a link to create a pull request. You can open that link.
 
 1. Open: https://github.com/fthkz/CareLuva/compare
 2. **base** = `main`
-3. **compare** = your branch (example: `fix/login-button`)
-4. Write a short title, like: `fix: login button`
+3. **compare** = your branch (example: `fix/functional-test-fixes`)
+4. Write a short title, like: `fix: functional test fixes`
 5. Click **Create pull request**
 
 ---
@@ -189,26 +210,29 @@ firebase deploy --only hosting
 
 1. Open: https://careluva-5635e.web.app
 2. Refresh hard, or use an Incognito window.
-3. Make sure your fix is there.
+3. Make sure your fixes are there.
 
 ---
 
 ## Tiny cheat sheet (copy/paste)
 
 ```bat
-cd C:\Users\Thinkpad\CareLuva
+cd C:\Users\Thinkpad\Documents\GitHub\CareLuva
 
 git checkout main
 git pull origin main
 
-git checkout -b fix/short-name
+REM 1) Do ALL functional tests first:
+REM    http://localhost:8080/tests/functional-test-tracker.html
+REM    Fix bugs while testing. No branch yet.
 
-REM ... fix files, test on http://localhost:8080/ ...
+REM 2) When functional tests are finished:
+git checkout -b fix/functional-test-fixes
 
 npm test
 
 git add .
-git commit -m "fix: short description"
+git commit -m "fix: functional test fixes"
 git push -u origin HEAD
 ```
 
@@ -237,7 +261,7 @@ https://careluva-5635e.web.app
 
 | Problem | What to do |
 |---|---|
-| `not a git repository` | You are in the wrong folder. `cd C:\Users\Thinkpad\CareLuva` |
+| `not a git repository` | Wrong folder. `cd C:\Users\Thinkpad\Documents\GitHub\CareLuva` |
 | Port 8080 already works | Good. Do not start another server. Use http://localhost:8080/ |
 | `firebase use` fails | Run it inside CareLuva folder, where `firebase.json` exists |
 | CodeRabbit silent | Wait 5–10 minutes, refresh PR, check GitHub app install |
@@ -247,4 +271,4 @@ https://careluva-5635e.web.app
 
 ## One sentence to remember
 
-**Pull → branch → fix on localhost → commit → push → PR → merge → deploy → check live.**
+**Pull → finish all functional tests → then branch → commit → push → PR → merge → deploy → check live.**
