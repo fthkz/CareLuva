@@ -8,37 +8,63 @@ service firebase.storage {
     function isAuthenticated() {
       return request.auth != null;
     }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+             firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+
+    function isProviderOwner(providerId) {
+      return isAuthenticated() &&
+             (providerId == request.auth.uid ||
+              (firestore.exists(/databases/(default)/documents/providerRegistrations/$(providerId)) &&
+               firestore.get(/databases/(default)/documents/providerRegistrations/$(providerId)).data.firebaseAuthUid == request.auth.uid));
+    }
+
+    function canAccessProviderFiles(providerId) {
+      return isProviderOwner(providerId) || isAdmin();
+    }
+
+    function isUnder10MB() {
+      return request.resource.size < 10 * 1024 * 1024;
+    }
+
+    function isImageUpload() {
+      return request.resource.contentType is string &&
+             request.resource.contentType.matches('image/.*') &&
+             isUnder10MB();
+    }
     
     // Clinic Photos - Allow providers to upload photos for their clinic
-    match /clinic-photos/{providerId}/{category}/{fileName} {
+    match /clinic-photos/{providerId}/{allPaths=**} {
       // Allow read for anyone (photos are public)
       allow read: if true;
       
-      // Allow write (upload/delete) for now
-      // Note: Storage rules don't have access to Firestore data for provider verification
-      // In production, consider using Cloud Functions for uploads with proper verification
-      allow write: if true; // Allow all uploads - TODO: Restrict in production with proper auth
+      allow create, update: if isProviderOwner(providerId) && isImageUpload();
+      allow delete: if isProviderOwner(providerId);
     }
     
     // Professional Photos - Allow providers to upload photos for their professionals
-    match /professional-photos/{providerId}/{fileName} {
+    match /professional-photos/{providerId}/{allPaths=**} {
       // Allow read for anyone (photos are public)
       allow read: if true;
       
-      // Allow write (upload/delete) for now
-      // Note: Storage rules don't have access to Firestore data for provider verification
-      // In production, consider using Cloud Functions for uploads with proper verification
-      allow write: if true; // Allow all uploads - TODO: Restrict in production with proper auth
+      allow create, update: if isProviderOwner(providerId) && isImageUpload();
+      allow delete: if isProviderOwner(providerId);
     }
     
     // Provider Registration Documents
-    match /provider-documents/{providerId}/{documentType}/{fileName} {
-      // Allow read for authenticated users or admins
-      allow read: if isAuthenticated();
-      
-      // Allow write for authenticated users
-      // TODO: Verify providerId matches authenticated user
-      allow write: if isAuthenticated();
+    match /provider-documents/{providerId}/{allPaths=**} {
+      allow read: if canAccessProviderFiles(providerId);
+      allow create, update: if canAccessProviderFiles(providerId) && isUnder10MB();
+      allow delete: if canAccessProviderFiles(providerId);
+    }
+
+    // Provider registration upload flow
+    match /provider-registrations/{providerId}/{allPaths=**} {
+      allow read: if canAccessProviderFiles(providerId);
+      allow create, update: if canAccessProviderFiles(providerId) && isUnder10MB();
+      allow delete: if canAccessProviderFiles(providerId);
     }
     
     // Default: Deny all other paths
