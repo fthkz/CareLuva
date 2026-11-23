@@ -6,7 +6,6 @@
 import { beforeEach, afterEach, vi } from 'vitest';
 import { JSDOM } from 'jsdom';
 import crypto from 'crypto';
-import crypto from 'crypto';
 
 // Set up DOM environment
 const dom = new JSDOM('<!DOCTYPE html><html><body></body></html>', {
