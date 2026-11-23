@@ -60,17 +60,19 @@ service cloud.firestore {
                        resource.data.firebaseAuthUid == request.auth.uid));
       
       // Admins can update any field
-      // Users can update their own profile fields (email must match, cannot change status/admin fields)
+      // Authenticated owners can update their own profile fields (email must match, cannot change status/admin fields)
       // Unauthenticated users can update password reset fields and password (for password reset flow)
       allow update: if isAdmin() ||
-                     // Allow profile updates if email matches (for Firestore-only auth users)
-                     // Security: Email in update must match existing email (prevents updating wrong user)
-                     (request.resource.data.email == resource.data.email &&
-                      // Cannot change status (admin-only field)
-                      (!('status' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.status == resource.data.status) &&
-                      // Cannot change critical admin fields
-                      !('createdBy' in request.resource.data.diff(resource.data).affectedKeys()) &&
-                      !('submittedAt' in request.resource.data.diff(resource.data).affectedKeys())) ||
+                     // Allow profile updates only for authenticated owners
+                     (isAuthenticated() &&
+                      (resource.data.email == request.auth.token.email ||
+                       resource.data.createdBy == request.auth.uid ||
+                       registrationId == request.auth.uid ||
+                       resource.data.firebaseAuthUid == request.auth.uid) &&
+                      // Security: Email in update must match existing email (prevents updating wrong user)
+                      request.resource.data.email == resource.data.email &&
+                      // Cannot change status or critical admin fields
+                      !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status', 'createdBy', 'submittedAt'])) ||
                      // Unauthenticated users can update password reset fields and password (for password reset flow)
                      (!isAuthenticated() && 
                       // Ensure email is not being changed (security check - prevents updating wrong user's data)
@@ -144,41 +146,25 @@ service cloud.firestore {
                         request.resource.data.patientEmail.size() > 0);
       
       // Users can read their own appointments (as patient or provider), admins can read all
-      // Also allow reading by clinicId for Firestore-only auth providers (unauthenticated but with valid session)
-      // Also allow reading by patientEmail for Firestore-only auth patients (unauthenticated but with valid session)
       allow read: if isAdmin() ||
                      (isAuthenticated() && 
                       (resource.data.patientId == request.auth.uid || 
                        resource.data.providerId == request.auth.uid ||
-                       isProviderForClinic(resource.data.clinicId))) ||
-                     // Allow reading appointments by clinicId for Firestore-only auth providers (no Firebase Auth)
-                     // This allows providers to view their appointments even without Firebase Auth
-                     (!isAuthenticated() && resource.data.clinicId != null) ||
-                     // Allow reading appointments by patientEmail for Firestore-only auth patients (no Firebase Auth)
-                     // This allows patients to view their appointments even without Firebase Auth
-                     (!isAuthenticated() && resource.data.patientEmail != null);
+                       isProviderForClinic(resource.data.clinicId)));
       
       // Users can update their own appointments, admins can update any
-      // Support both Firebase Auth and Firestore-only auth
       allow update: if isAdmin() ||
-                       // Firebase Auth: user's UID matches patientId or providerId, or owns clinic
                        (isAuthenticated() && 
                         (resource.data.patientId == request.auth.uid || 
                          resource.data.providerId == request.auth.uid ||
-                         isProviderForClinic(resource.data.clinicId))) ||
-                       // Firestore-only auth: allow update if clinicId exists (provider can update)
-                       (!isAuthenticated() && resource.data.clinicId != null);
+                         isProviderForClinic(resource.data.clinicId)));
       
       // Users can delete their own appointments, admins can delete any
-      // Support both Firebase Auth and Firestore-only auth
       allow delete: if isAdmin() ||
-                       // Firebase Auth: user's UID matches patientId or providerId, or owns clinic
                        (isAuthenticated() && 
                         (resource.data.patientId == request.auth.uid || 
                          resource.data.providerId == request.auth.uid ||
-                         isProviderForClinic(resource.data.clinicId))) ||
-                       // Firestore-only auth: allow delete if clinicId exists (provider can delete)
-                       (!isAuthenticated() && resource.data.clinicId != null);
+                         isProviderForClinic(resource.data.clinicId)));
     }
     
     // Email Notifications - System/admin only
